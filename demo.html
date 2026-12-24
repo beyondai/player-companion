@@ -81,21 +81,24 @@ function render(){
   +dims.filter(([k])=>t[k]>=.65).map(([k,n])=>`<span class="chip">${n} ${Math.round(t[k]*100)}</span>`).join('');
  const out=[];
  Object.entries(D.games).forEach(([name,g])=>{const gf=(t.genres||{})[g.genre]??.25;
-  let s=.55*gf+.15*(1-Math.abs((t.competitive??.6)-g.competitive))+.1*(1-Math.abs((t.social??.5)-g.social))
-       +.2*(1-Math.abs(energy-g.intensity));
+  const mechFit=1-Math.abs((t.mechanical??.5)-(g.intensity));
+  let s=.5*gf+.15*(1-Math.abs((t.competitive??.6)-g.competitive))
+       +.1*(1-Math.abs((t.social??.5)-g.social))+.15*mechFit
+       +.1*(1-Math.abs(energy-g.intensity));
   const why=[];if(gf>.4)why.push(`matches the ${g.genre} games you already enjoy`);
-  if(energy<.4&&g.intensity<.6){s+=.3;why.push('relaxed pace for a low-energy evening');}
-  if(form<.4&&g.competitive<.6){s+=.28;why.push('a break from ranked pressure');}
-  if(g.platform.includes('mobile')&&(t.mobile||0)>.6){s+=.12;why.push('great on mobile, shorter sessions');}
-  if(name===home&&energy<.3){s-=.22;why.push('your usual game, but maybe switch it up tonight');}
-  out.push({head:'Game to try',item:name,score:s,why});});
+  const bonus=b=>{s+=(1-s)*b;};
+  if(energy<.4&&g.intensity<.6){bonus(.25);why.push('relaxed pace for a low-energy evening');}
+  if(form<.4&&g.competitive<.6){bonus(.22);why.push('a break from ranked pressure');}
+  if(g.platform.includes('mobile')&&(t.mobile||0)>.6){bonus(.12);why.push('great on mobile, shorter sessions');}
+  if(name===home&&energy<.3){s*=.85;why.push('your usual game, but maybe switch it up tonight');}
+  out.push({head:'Game to try',item:name,score:Math.min(1,s),why});});
  [...D.champions,...D.agents,...D.tft_traits].forEach(c=>{
   const diff=c.difficulty??.5;if(skill<.35&&diff>.8)return;
   const m=match(t,c.dims||{});
   out.push({head:'Pick to try',item:`${c.name} (${c.game})`,
    sub:c.title?`${c.title} · ${(c.tags||[]).join('/')} · difficulty ${Math.round(diff*10)}/10`:(c.role?`${c.role} agent`:'team composition trait'),
-   score:.65*m+.25*(1-Math.abs(diff-(skill+.15)))+(c.game===home?.12:0)
-        +((t.genres||{})[{'League of Legends':'moba','VALORANT':'fps','Teamfight Tactics':'strategy'}[c.game]]||0)*.25,
+   score:Math.min(1,.55*m+.2*(1-Math.abs(diff-(skill+.15)))+(c.game===home?.1:0)
+        +((t.genres||{})[{'League of Legends':'moba','VALORANT':'fps','Teamfight Tactics':'strategy'}[c.game]]||0)*.15),
    why:[`fits your playstyle (${(m*100).toFixed(0)}% match)`,
         diff<=skill+.2?'comfortable difficulty for your level':'a stretch pick to grow into']});});
  if(rec>=7)out.push({head:'Welcome back',item:'Catch up: what changed in the latest patch, plus one low-pressure mode to warm up',
@@ -120,12 +123,13 @@ function render(){
   let sc=.25*(m.game===home?1:.4)+.35*(1-Math.abs(energy-m.intensity))
         +.15*(1-Math.abs((t.social??.5)-m.social))+.25*(1-Math.abs(form<.4?.15:(t.competitive??.6)-m.competitive));
   const why=[`${m.minutes} min games`];
-  if(energy<.4&&m.intensity<.6){sc+=.22;why.push('relaxed pace for tonight');}
-  if(form<.4&&m.competitive<.5){sc+=.22;why.push('low stakes while you reset');}
-  if(form>.7&&m.competitive>.8){sc+=.2;why.push('you are in form — ranked is calling');}
-  if((t.social||0)>.65&&m.social>.8){sc+=.1;why.push('great with friends');}
-  if((t.short_session||0)>.6&&m.minutes<=20){sc+=.1;why.push('fits a short session');}
-  return{head:m.game,item:m.name,sub:m.desc,score:sc,why};}).sort(byScore).slice(0,4);
+  const bonus=b=>{sc+=(1-sc)*b;};
+  if(energy<.4&&m.intensity<.6){bonus(.2);why.push('relaxed pace for tonight');}
+  if(form<.4&&m.competitive<.5){bonus(.2);why.push('low stakes while you reset');}
+  if(form>.7&&m.competitive>.8){bonus(.18);why.push('you are in form — ranked is calling');}
+  if((t.social||0)>.65&&m.social>.8){bonus(.1);why.push('great with friends');}
+  if((t.short_session||0)>.6&&m.minutes<=20){bonus(.1);why.push('fits a short session');}
+  return{head:m.game,item:m.name,sub:m.desc,score:Math.min(1,sc),why};}).sort(byScore).slice(0,4);
  $('modes').innerHTML=modeRecs.map(card).join('');
  window._seen=new Set([...gameRecs,...pickRecs,...modeRecs,...extraRecs].map(r=>r.item));
 }
