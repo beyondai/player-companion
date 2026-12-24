@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Player Companion — find champions, comps and modes that fit your playstyle</title>
+<meta name="description" content="A personal, non-commercial research prototype that helps players discover champions, team compositions, game modes and related titles that fit their playstyle.">
+<style>
+body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;margin:0;background:#0b0e14;color:#e6e9f0;line-height:1.65}
+.wrap{max-width:820px;margin:auto;padding:48px 24px}
+h1{font-size:34px;margin:0 0 8px}.tag{color:#c8aa6e;font-size:17px;margin:0 0 28px}
+h2{font-size:19px;margin:34px 0 8px;color:#f0f3f9}
+p,li{color:#b9c2d4;font-size:15px}
+.card{background:#141a26;border:1px solid #232c3f;border-radius:12px;padding:18px 22px;margin:16px 0}
+a{color:#7ee2a8}.btn{display:inline-block;background:#c8aa6e;color:#14100a;font-weight:600;
+ padding:11px 22px;border-radius:9px;text-decoration:none;margin:8px 0}
+.foot{margin-top:48px;padding-top:18px;border-top:1px solid #232c3f;color:#7d879c;font-size:13px}
+</style></head><body><div class="wrap">
+<h1>Player Companion</h1>
+<p class="tag">Find champions, comps and game modes that fit how you like to play.</p>
+<p>Player Companion is a personal, non-commercial research prototype. Answer a short
+playstyle quiz — preferred roles, session length, other games you enjoy — and it suggests
+beginner-friendly champions in League of Legends, team compositions in Teamfight Tactics,
+or a related game mode to try next, each with a plain-language explanation of why it
+might suit you.</p>
+<a class="btn" href="demo.html">Try the interactive demo</a>
+
+<h2>How it works</h2>
+<div class="card"><ul>
+<li><b>Public game data:</b> static data from Data Dragon and official patch notes
+(173 champions, current TFT set, agents and modes).</li>
+<li><b>Aggregate statistics:</b> patch-level pick and win rates by rank bracket, sampled
+through official APIs, used only to keep suggestions current and skill-appropriate.</li>
+<li><b>Playstyle matching:</b> suggestions are matched to your stated preferences and
+experience level, with diversity and fatigue in mind — sometimes the best suggestion
+is a lower-pressure mode or a different game for the evening.</li>
+<li><b>Synthetic evaluation:</b> recommendation logic is developed and tested on
+simulated player profiles, not on real player data.</li>
+</ul></div>
+
+<h2>Privacy &amp; data use</h2>
+<div class="card"><ul>
+<li>Personal research project. No advertising, no sale or sharing of data.</li>
+<li>No individual player is profiled. Any future use of a player's own match history
+would be opt-in only, via Riot Sign On, with the ability to delete it.</li>
+<li>Only aggregate statistics are stored; raw match data is discarded after aggregation.</li>
+<li>No gameplay automation, no in-game overlay, no competitive advantage.</li>
+<li>API requests stay well within published rate limits, with caching and backoff.</li>
+</ul>
+<p>Full details: <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a></p></div>
+
+<h2>Status</h2>
+<p>Early prototype, built for learning and experimentation. Suggestions are illustrative
+and based on public, aggregate data.</p>
+
+<div class="foot">
+<p>Player Companion isn't endorsed by Riot Games and doesn't reflect the views or opinions
+of Riot Games or anyone officially involved in producing or managing Riot Games properties.
+Riot Games and all associated properties are trademarks or registered trademarks of
+Riot Games, Inc.</p>
+<p>Contact: via GitHub — <a href="https://github.com/beyondai">github.com/beyondai</a></p>
+</div>
+</div></body></html>
